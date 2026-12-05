@@ -1,0 +1,18 @@
+start: declaration* value
+declaration: "set" NAME "=" value
+
+?value: HEX -> number
+      | dictionary
+      | reference
+
+dictionary: "$[" [pair ("," pair)* [","]] "]"
+pair: NAME ":" value
+reference: "!(" NAME ")"
+
+NAME: /[A-Z]+/
+HEX: /0[xX][0-9a-fA-F]+/
+
+%import common.WS
+%ignore WS
+%ignore /%[^\r\n]*/
+%ignore /\{[^}]*\}/
