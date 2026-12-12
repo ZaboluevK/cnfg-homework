@@ -62,3 +62,58 @@ $[PRIMARY: !(SERVER), BACKUP: !(SERVER)]
 обрабатывает число, словарь или ссылку; `evaluate_dictionary` проверяет
 уникальность ключей и рекурсивно вычисляет значения. `fail` создаёт
 семантическую ошибку с номером строки и столбца.
+
+## Запуск и XML
+
+Программа читает UTF-8 из стандартного ввода (допускается BOM) и пишет
+UTF-8 XML в стандартный вывод. Сообщения об ошибках идут только в stderr;
+при ошибке XML не выводится. Коды завершения: 0 — успех, 1 — ошибка
+конфигурации или ввода-вывода, 2 — неверные аргументы командной строки.
+
+В PowerShell, для короткого ввода:
+
+```powershell
+'set PORT = 0x1F90 $[PORT: !(PORT)]' | .\run.bat
+```
+
+Для файлов используйте перенаправление через `cmd`, чтобы Windows
+PowerShell не менял кодировку входного или выходного потока:
+
+```powershell
+cmd /c "run.bat < examples/server.conf > server.xml"
+```
+
+В обычной командной строке Windows (cmd):
+
+```bat
+run.bat < examples/server.conf > server.xml
+run.bat --help
+run.bat test
+```
+
+В Linux/macOS после установки зависимостей:
+
+```sh
+PYTHONPATH=src python3 -m ucfg < examples/server.conf > server.xml
+PYTHONPATH=src python3 -m unittest discover -s tests -v
+```
+
+Схема XML выбрана самостоятельно, так как в PDF она не задана:
+`config` — корень документа; `dictionary` — словарь; `entry` с атрибутом
+`name` — именованный элемент; `number` — число в десятичной записи.
+Порядок ключей сохраняется. Например, `$[PORT: 0x1F90]` преобразуется в:
+
+```xml
+<?xml version='1.0' encoding='utf-8'?>
+<config>
+  <dictionary>
+    <entry name="PORT">
+      <number>8080</number>
+    </entry>
+  </dictionary>
+</config>
+```
+
+`append_value` строит XML для значения; `translate(source)` выполняет
+полный перевод; `main(argv)` обрабатывает CLI и стандартные потоки.
+Дополнительных настроек формата или файловых аргументов нет.
